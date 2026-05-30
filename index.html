@@ -169,6 +169,7 @@
   .cell.ahead{opacity:.42}
   .cell.weigh::before{content:'';position:absolute;top:5px;right:5px;width:4.5px;height:4.5px;border-radius:50%;background:var(--gold);z-index:3}
   .cell.done.weigh::before{background:var(--ondark);opacity:.5}
+  .cell .mtag{position:absolute;bottom:4px;font-size:9px;font-weight:700;color:var(--ondark);opacity:.85;font-variant-numeric:tabular-nums;z-index:2}
 
   /* ---------- weight view ---------- */
   .whero{text-align:center;padding:14px 0 6px}
@@ -228,6 +229,11 @@
   body.locked{overflow:hidden;position:fixed;width:100%}
   .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 18px}
   .seg{display:flex;gap:8px}
+  .mchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .mchips .mchip{padding:11px 0;flex:1;min-width:56px;border-radius:12px;border:1px solid var(--line);background:var(--bg);
+    color:var(--ink);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;transition:.18s var(--ease)}
+  .mchips .mchip.on{background:var(--sage);border-color:var(--sage);color:var(--ondark)}
+  .mchips .mchip:active{transform:scale(.95)}
   .seg button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:13.5px;transition:.2s}
   .seg button.on{background:var(--sage-deep);border-color:var(--sage-dim);color:var(--sage-bright)}
   .seg button:active{transform:scale(.97)}
@@ -256,13 +262,93 @@
     opacity:0;transition:.3s var(--ease);z-index:60;pointer-events:none;white-space:nowrap;box-shadow:0 14px 32px -10px rgba(0,0,0,.5)}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
+  /* ---------- Year in Review ---------- */
+  .rbanner{display:flex;align-items:center;gap:14px;margin:18px 0 4px;padding:15px 18px;border-radius:18px;cursor:pointer;
+    background:linear-gradient(110deg,var(--sage-deep),var(--surface-2));border:1px solid var(--line);
+    box-shadow:0 1px 2px rgba(0,0,0,.03),0 12px 28px -20px rgba(0,0,0,.45);transition:transform .18s var(--ease)}
+  .rbanner:active{transform:scale(.99)}
+  .rbanner .ic{width:40px;height:40px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;background:var(--sage);}
+  .rbanner .ic svg{width:21px;height:21px;stroke:var(--ondark);fill:none;stroke-width:1.8}
+  .rbanner .tx{flex:1}
+  .rbanner .tx .t{font-family:var(--serif);font-size:17px;font-weight:600}
+  .rbanner .tx .s{font-size:11.5px;color:var(--muted);margin-top:2px;letter-spacing:.2px}
+  .rbanner .go{color:var(--sage);font-size:18px}
+  .review{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;flex-direction:column;
+    padding:calc(var(--safe-t) + 14px) 0 calc(var(--safe-b) + 20px)}
+  .review.on{display:flex}
+  .review .bars{display:flex;gap:5px;padding:0 16px 14px}
+  .review .bars i{flex:1;height:3px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+  .review .bars i b{position:absolute;inset:0;width:0;background:var(--sage);border-radius:2px}
+  .review .bars i.seen b{width:100%}
+  .review .bars i.active b{animation:fill var(--dur,5s) linear forwards}
+  @keyframes fill{from{width:0}to{width:100%}}
+  .review .close{position:absolute;top:calc(var(--safe-t) + 12px);right:16px;z-index:3;width:36px;height:36px;border-radius:50%;
+    display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line)}
+  .review .close svg{width:16px;height:16px;stroke:var(--ink);stroke-width:2;fill:none}
+  .rstage{flex:1;position:relative;overflow:hidden}
+  .rcard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:30px 32px;opacity:0;transform:translateY(14px) scale(.98);transition:opacity .45s var(--ease),transform .45s var(--ease);pointer-events:none}
+  .rcard.show{opacity:1;transform:none;pointer-events:auto}
+  .rcard .kick{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--sage-dim);margin-bottom:22px}
+  .rcard .huge{font-family:var(--sans);font-weight:800;font-size:108px;line-height:.84;letter-spacing:-4px;color:var(--sage);font-variant-numeric:tabular-nums}
+  .rcard .huge.sm{font-size:74px;letter-spacing:-3px}
+  .rcard .unit{font-size:17px;letter-spacing:1px;color:var(--muted);margin-top:14px}
+  .rcard .lead{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.2;margin-bottom:8px;max-width:15ch}
+  .rcard .say{font-size:15px;color:var(--muted);line-height:1.55;max-width:24ch;margin-top:18px}
+  .rcard .em{color:var(--sage);font-weight:600}
+  .rcard.intro .huge{font-size:64px;letter-spacing:-2px}
+  .rcard .mbars{display:flex;align-items:flex-end;gap:5px;height:140px;margin:24px 0 6px}
+  .rcard .mbars span{flex:1;background:var(--sage-deep);border-radius:4px 4px 0 0;min-height:4px;position:relative;transition:height .6s var(--ease)}
+  .rcard .mbars span.top{background:var(--sage)}
+  .rcard .mlabel{display:flex;gap:5px;width:100%}
+  .rcard .mlabel span{flex:1;font-size:8px;color:var(--faint);text-align:center;text-transform:uppercase;letter-spacing:.3px}
+  .rcard .reveal{animation:rvl .6s var(--ease) both}
+  @keyframes rvl{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* share card */
+  .sharecard{width:300px;border-radius:24px;padding:30px 26px;background:linear-gradient(160deg,var(--surface-2),var(--surface));
+    border:1px solid var(--line);box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+  .sharecard .sh-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px}
+  .sharecard .sh-top .b{font-family:var(--serif);font-style:italic;font-size:21px;font-weight:600}
+  .sharecard .sh-top .y{font-size:12px;letter-spacing:2px;color:var(--sage)}
+  .sharecard .sh-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+  .sharecard .sh-stat .v{font-family:var(--sans);font-weight:800;font-size:34px;line-height:1;color:var(--sage);font-variant-numeric:tabular-nums}
+  .sharecard .sh-stat .l{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--faint);margin-top:5px}
+  .sharecard .sh-foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);text-align:center;letter-spacing:.4px}
+  .ractions{display:flex;gap:10px;margin-top:24px}
+  .ractions button{padding:13px 22px;border-radius:13px;font-size:14px;font-weight:600;letter-spacing:.3px}
+  .ractions .save{background:var(--sage);color:var(--ondark)}
+  .ractions .done2{border:1px solid var(--line);color:var(--muted)}
+  .rtaps{position:absolute;inset:0;display:flex;z-index:2}
+  .rtaps .l,.rtaps .r{flex:1}
+
+  /* ---- motion system ---- */
   .fade{animation:fade .55s var(--ease) both}
   @keyframes fade{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  /* view enters: subtle settle, children stagger via their own .fade delays */
+  #app.vin{animation:vin .34s var(--ease)}
+  @keyframes vin{from{opacity:.35;transform:translateY(4px) scale(.994)}to{opacity:1;transform:none}}
+  /* streak number reacts when it lands on a new value */
+  .dialface .big{will-change:transform}
+  .dialface .big.bump{animation:bump .42s var(--spring)}
+  @keyframes bump{0%{transform:scale(1)}38%{transform:scale(1.09)}100%{transform:scale(1)}}
+  /* CTA breathes very faintly so the eye knows it's the live action */
+  .cta:not(.done){animation:breathe 3.4s var(--ease) infinite}
+  @keyframes breathe{0%,100%{box-shadow:0 10px 26px -12px var(--sage-deep)}50%{box-shadow:0 12px 30px -10px var(--sage-deep)}}
+  /* press ripple feedback on the primary action */
+  .cta{position:relative;overflow:hidden}
+  .cta .rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:translate(-50%,-50%) scale(0);pointer-events:none;animation:rip .55s var(--ease) forwards}
+  @keyframes rip{to{transform:translate(-50%,-50%) scale(3.4);opacity:0}}
+  /* completion flourish: a radiant ring blooms from the dial */
+  .burst{position:fixed;left:50%;top:38%;width:20px;height:20px;border-radius:50%;z-index:55;pointer-events:none;
+    transform:translate(-50%,-50%);border:2px solid var(--sage);opacity:.9;animation:burst 1s var(--ease) forwards}
+  @keyframes burst{to{width:520px;height:520px;opacity:0;border-width:1px}}
+  .burst.b2{animation-delay:.12s;border-color:var(--gold)}
+  .burst.b3{animation-delay:.24s}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:opacity .2s!important}}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<div class="wrap vin" id="app"></div>
 
 <div class="tabbar"><div class="inner">
   <button class="tab" id="tab-log" onclick="setView('log')">
@@ -273,6 +359,7 @@
 
 <div class="scrim" id="scrim" onclick="closeSheet()"></div>
 <div class="sheet" id="sheet"></div>
+<div class="review" id="review"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -313,6 +400,10 @@ function dayNum(c,d){const n=diffDays(c.start,d)+1;return (n>=1&&n<=totalDays(c)
 function isWeighDay(c,n){const T=totalDays(c);return n===T||((n-1)%15===0&&n<=T);}
 function weighDays(c){const T=totalDays(c),out=[];for(let n=1;n<=T;n+=15)out.push(n);if(out[out.length-1]!==T)out.push(T);return out;}
 function lbOf(w){return w?w.st*14+w.lb:null;}
+const DEFAULT_MIN=30;
+function isDone(c,d){return !!c.completions[d];}
+function dayMinutes(c,d){const v=c.completions[d];if(v===true)return DEFAULT_MIN;return (typeof v==='number')?v:0;}
+function challengeMinutes(c){let m=0;const T=totalDays(c);for(let i=0;i<T;i++){const d=addDays(c.start,i);if(c.completions[d])m+=dayMinutes(c,d);}return m;}
 function doneCount(c){let n=0;const T=totalDays(c);for(let i=1;i<=T;i++){if(c.completions[addDays(c.start,i-1)])n++;}return n;}
 function lastDoneDayNum(c){const T=totalDays(c);let last=0;for(let i=1;i<=T;i++){if(c.completions[addDays(c.start,i-1)])last=i;}return last;}
 function curStreak(c){const last=lastDoneDayNum(c);if(last===0)return 0;let s=0;for(let i=last;i>=1;i--){if(c.completions[addDays(c.start,i-1)])s++;else break;}return s;}
@@ -330,6 +421,42 @@ function allWeighIns(){
   const map={}; arr.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0).forEach(x=>map[x.t]=x);
   return Object.values(map).sort((a,b)=>a.t<b.t?-1:1);
 }
+
+/* ---------- Year in Review (calendar year) ---------- */
+function yearStats(year){
+  const y0=year+'-01-01', y1=year+'-12-31';
+  let rides=0, weighDates=[], perMonth=new Array(12).fill(0), activeChallenges=[];
+  const allDoneDates=[];let totalMins=0;
+  S.challenges.forEach(c=>{
+    const T=totalDays(c); let touched=false;
+    for(let i=0;i<T;i++){const d=addDays(c.start,i);
+      if(c.completions[d] && d>=y0 && d<=y1){rides++;perMonth[parse(d).getMonth()]++;allDoneDates.push(d);totalMins+=dayMinutes(c,d);touched=true;}}
+    // weigh-ins within year
+    weighDays(c).forEach(n=>{const d=addDays(c.start,n-1);if(c.weights[n]&&d>=y0&&d<=y1){weighDates.push({t:d,lb:lbOf(c.weights[n]),name:c.name});}});
+    // challenge counts if it has any activity in the year
+    const cStart=c.start,cEnd=c.end;
+    if(!(cEnd<y0||cStart>y1)) activeChallenges.push(c);
+  });
+  // longest streak across the year (consecutive calendar days completed in any challenge)
+  const set={};allDoneDates.forEach(d=>set[d]=true);
+  const sorted=Object.keys(set).sort();
+  let best=0,run=0,prev=null;
+  sorted.forEach(d=>{if(prev&&diffDays(prev,d)===1)run++;else run=1;best=Math.max(best,run);prev=d;});
+  // weight: first vs last weigh-in in year
+  weighDates.sort((a,b)=>a.t<b.t?-1:1);
+  const wStart=weighDates.length?weighDates[0]:null, wEnd=weighDates.length?weighDates[weighDates.length-1]:null;
+  const lost=(wStart&&wEnd)?wStart.lb-wEnd.lb:null;
+  // busiest month
+  let topM=0;for(let i=1;i<12;i++)if(perMonth[i]>perMonth[topM])topM=i;
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const minutes=totalMins;
+  // completed challenges in year (100% and ended within year)
+  const completed=S.challenges.filter(c=>{const T=totalDays(c);return doneCount(c)>=T && c.end>=y0 && c.end<=y1;}).length;
+  return {year,rides,minutes,hours:Math.round(minutes/60),best,lost,wStart,wEnd,
+    topMonth:perMonth[topM]>0?months[topM]:null,topMonthRides:perMonth[topM],
+    challenges:activeChallenges.length,completed,perMonth,months,hasData:rides>0||weighDates.length>0};
+}
+function hasYearData(year){const s=yearStats(year);return s.hasData;}
 
 /* ---------- the instrument dial ---------- */
 function dialSVG(c,intro){
@@ -360,22 +487,28 @@ function dialSVG(c,intro){
 }
 
 const $=id=>document.getElementById(id);
-let firstPaint=true;
+let firstPaint=true, _prevStreak=null;
 function render(){
   $('tab-log').classList.toggle('on',S.view==='log');
   $('tab-weight').classList.toggle('on',S.view==='weight');
-  $('app').innerHTML = S.view==='weight'? weightView() : logView();
-  if(S.view==='log' && firstPaint){countUp();}
+  const app=$('app');
+  app.innerHTML = S.view==='weight'? weightView() : logView();
+  app.classList.remove('vin'); void app.offsetWidth; app.classList.add('vin');
+  if(S.view==='log'){
+    const cur=curStreak(active());
+    animateStreak(_prevStreak==null?(firstPaint?0:cur):_prevStreak, cur);
+    _prevStreak=cur;
+  }
   firstPaint=false;
 }
-function setView(v){if(S.view===v)return;S.view=v;firstPaint=true;save();render();window.scrollTo({top:0,behavior:'smooth'});}
-function countUp(){
+function setView(v){if(S.view===v)return;S.view=v;firstPaint=true;_prevStreak=null;save();render();window.scrollTo({top:0,behavior:'smooth'});}
+function animateStreak(from,to){
   const el=document.getElementById('streakBig'); if(!el)return;
-  const target=+el.getAttribute('data-v'); if(target<=0){return;}
-  const dur=620, t0=performance.now();
+  if(from===to){el.textContent=to;return;}
+  const dur=560, t0=performance.now();
   function step(now){const p=Math.min((now-t0)/dur,1);const e=1-Math.pow(1-p,3);
-    el.textContent=Math.round(e*target);if(p<1)requestAnimationFrame(step);else el.textContent=target;}
-  el.textContent='0';requestAnimationFrame(step);
+    el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(step);else{el.textContent=to;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}}
+  requestAnimationFrame(step);
 }
 
 /* ---------- spark for weight mini ---------- */
@@ -438,7 +571,7 @@ function logView(){
 
   h+=`<div class="chrow fade" style="animation-delay:.04s"><div class="nm serif">${esc(c.name)}</div>
        <button class="sw" onclick="openSwitch()">Switch</button></div>
-      <div class="chdate fade" style="animation-delay:.05s">${fmtRange(c.start,c.end)} \u00b7 ${T} days \u00b7 30 min daily</div>`;
+      <div class="chdate fade" style="animation-delay:.05s">${fmtRange(c.start,c.end)} \u00b7 ${T} days \u00b7 at least 30 min</div>`;
 
   // the instrument
   h+=`<div class="dial${firstPaint?' intro':''} fade" style="animation-delay:.1s">${dialSVG(c,firstPaint)}
@@ -457,7 +590,7 @@ function logView(){
     const nISO=addDays(c.start,nextDay-1);
     const hint=before?('Starts '+fmtFull(c.start)):(streak>0?(streak+' in a row \u2014 keep it going'):'A fresh start');
     h+=`<div class="ctah fade">${hint}</div>
-        <button class="cta fade" onclick="toggleDay('${nISO}',event)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Log day ${nextDay}</button>`;
+        <button class="cta fade" onclick="ripple(event);toggleDay('${nISO}',event)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Log day ${nextDay}</button>`;
   }
 
   // ledger
@@ -475,7 +608,7 @@ function logView(){
         <div class="arr">\u2192</div></div>`;
 
   // daily log
-  h+=`<div class="sect fade"><h3 class="serif">Daily log</h3><span class="meta">tap to log · hold a marked day to weigh in</span></div>`;
+  h+=`<div class="sect fade"><h3 class="serif">Daily log</h3><span class="meta">tap to log · hold to set minutes</span></div>`;
   const blocks=Math.ceil(T/15);
   for(let b=0;b<blocks;b++){
     const lo=b*15+1, hi=Math.min((b+1)*15,T);
@@ -483,15 +616,16 @@ function logView(){
         <div class="bhead"><span class="bn">Block ${b+1}</span><span class="ln"></span><span class="br">Days ${lo}\u2013${hi} \u00b7 weigh-in ${lo}</span></div><div class="grid">`;
     for(let n=lo;n<=hi;n++){
       const dISO=addDays(c.start,n-1);
-      const isDone=!!c.completions[dISO];
-      const isNext=(!isDone&&n===last+1);
-      const isGap=(!isDone&&n<last);
-      const isAhead=(!isDone&&n>last+1);
+      const isDoneD=!!c.completions[dISO];
+      const isNext=(!isDoneD&&n===last+1);
+      const isGap=(!isDoneD&&n<last);
+      const isAhead=(!isDoneD&&n>last+1);
       const wd=isWeighDay(c,n);
-      let cls='cell';if(isDone)cls+=' done';if(isNext)cls+=' next';if(isGap)cls+=' gap';if(isAhead)cls+=' ahead';if(wd)cls+=' weigh';
-      const lp=wd?` data-wd="${n}" onpointerdown="lpStart('${dISO}',${n})" onpointerup="lpEnd(event,'${dISO}')" onpointerleave="lpCancel()" oncontextmenu="return false"`:` onclick="toggleDay('${dISO}',event)"`;
-      h+=`<button class="${cls}"${lp}><span class="n">${n}</span>
-            <span class="ck"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span></button>`;
+      const mins=isDoneD?dayMinutes(c,dISO):0;
+      const showMin=isDoneD && mins!==DEFAULT_MIN;   // badge non-default durations
+      let cls='cell';if(isDoneD)cls+=' done';if(isNext)cls+=' next';if(isGap)cls+=' gap';if(isAhead)cls+=' ahead';if(wd)cls+=' weigh';
+      h+=`<button class="${cls}" data-n="${n}" onpointerdown="lpStart('${dISO}',${n})" onpointerup="lpEnd(event,'${dISO}',${n})" onpointerleave="lpCancel()" oncontextmenu="return false"><span class="n">${n}</span>
+            <span class="ck"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>${showMin?`<span class="mtag">${mins}</span>`:''}</button>`;
     }
     h+=`</div></div>`;
   }
@@ -560,21 +694,33 @@ function goalRow(cur){
 }
 
 /* ================= actions ================= */
+function ripple(e){
+  try{const b=e.currentTarget,r=b.getBoundingClientRect();
+    const s=document.createElement('span');s.className='rip';
+    const x=(e.clientX||r.left+r.width/2)-r.left, y=(e.clientY||r.top+r.height/2)-r.top;
+    const d=Math.max(r.width,r.height);s.style.width=s.style.height=d+'px';s.style.left=x+'px';s.style.top=y+'px';
+    b.appendChild(s);setTimeout(()=>s.remove(),560);}catch(_){}
+}
 let _lp=null,_lpFired=false;
-function lpStart(dISO,n){_lpFired=false;clearTimeout(_lp);_lp=setTimeout(()=>{_lpFired=true;openWeigh(n);},480);}
-function lpEnd(e,dISO){clearTimeout(_lp);if(!_lpFired){toggleDay(dISO,e);}}
+function lpStart(dISO,n){_lpFired=false;clearTimeout(_lp);_lp=setTimeout(()=>{_lpFired=true;try{if(navigator.vibrate)navigator.vibrate(9);}catch(_){}openMinutes(dISO,n);},420);}
+function lpEnd(e,dISO,n){clearTimeout(_lp);if(!_lpFired){toggleDay(dISO,e);}}
 function lpCancel(){clearTimeout(_lp);}
 function toggleDay(dISO,e){
   if(e)e.stopPropagation();
   const c=active();
   if(diffDays(c.start,dISO)<0||diffDays(dISO,c.end)<0)return;
+  const wasDone=doneCount(c), T=totalDays(c);
   if(c.completions[dISO]){delete c.completions[dISO];save();render();toast('Unmarked');return;}
   c.completions[dISO]=true;save();render();
-  const s=curStreak(c),done=doneCount(c),T=totalDays(c);
-  if(done>=T)toast('Challenge complete \u2014 every day done');
+  const s=curStreak(c),done=doneCount(c);
+  if(done>=T){ if(wasDone<T) celebrate(); toast('Challenge complete \u2014 every day done'); }
   else if(s>0&&s%10===0)toast(s+' in a row \u2014 outstanding');
   else if(s>0&&s%5===0)toast(s+' in a row \u2014 keep it going');
   else toast('Logged');
+}
+function celebrate(){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  ['','b2','b3'].forEach(cls=>{const b=document.createElement('div');b.className='burst '+cls;document.body.appendChild(b);setTimeout(()=>b.remove(),1300);});
 }
 function openSheet(html){const sh=$('sheet');sh.innerHTML='<div class="grab"></div>'+html;sh.scrollTop=0;sh.classList.add('on');$('scrim').classList.add('on');document.body.classList.add('locked');}
 function closeSheet(){$('sheet').classList.remove('on');$('scrim').classList.remove('on');document.body.classList.remove('locked');}
@@ -595,6 +741,21 @@ function saveWeigh(n){const st=parseFloat($('w_st').value),lb=parseFloat($('w_lb
   if(isNaN(st)&&isNaN(lb)){toast('Enter a weight');return;}
   active().weights[n]={st:isNaN(st)?0:st,lb:isNaN(lb)?0:lb};save();closeSheet();render();toast('Weigh-in saved');}
 function clearWeigh(n){delete active().weights[n];save();closeSheet();render();}
+
+function openMinutes(dISO,dayN){
+  const c=active();const cur=c.completions[dISO]?dayMinutes(c,dISO):DEFAULT_MIN;
+  const chips=[20,30,40,45,60,75].map(v=>`<button class="mchip ${v===cur?'on':''}" onclick="setMinChip(${v})">${v}</button>`).join('');
+  openSheet(`<h4 class="serif">Day ${dayN}</h4><div class="sub">${fmtFull(dISO)} \u00b7 how long was the ride?</div>
+    <div class="mchips">${chips}</div>
+    <div class="field"><label>Minutes</label><div class="sfx"><input id="m_val" type="number" inputmode="numeric" min="1" max="600" value="${cur}"><span>min</span></div></div>
+    <button class="primary" onclick="saveMinutes('${dISO}')">${c.completions[dISO]?'Save':'Log ride'}</button>
+    ${c.completions[dISO]?`<button class="ghost danger" onclick="unlogDay('${dISO}')">Remove this ride</button>`:''}`);
+  setTimeout(()=>{const el=$('m_val');if(el){el.focus();el.select&&el.select();}},320);
+}
+function setMinChip(v){const el=$('m_val');if(el)el.value=v;}
+function saveMinutes(dISO){let raw=parseInt($('m_val').value,10);if(isNaN(raw))raw=DEFAULT_MIN;const v=Math.max(1,Math.min(600,raw));
+  active().completions[dISO]=(v===DEFAULT_MIN)?true:v;save();closeSheet();render();haptic(7);toast(v===DEFAULT_MIN?'Logged':v+' min logged');}
+function unlogDay(dISO){delete active().completions[dISO];save();closeSheet();render();toast('Removed');}
 
 function openGoal(){const g=S.goalLb!=null?lbToStLb(S.goalLb):{st:'',lb:''};
   openSheet(`<h4 class="serif">Goal weight</h4><div class="sub">Optional \u2014 shown across all your tracking.</div>
@@ -633,6 +794,7 @@ function openSettings(){const lt=S.theme==='light';
       <button class="${lt?'on':''}" onclick="setTheme('light');refreshSettings()">Light</button>
       <button class="${lt?'':'on'}" onclick="setTheme('dark');refreshSettings()">Dark</button></div></div>
     <button class="primary" onclick="closeSheet();openNew()">+ New challenge</button>
+    <button class="ghost" onclick="closeSheet();openReview()">Your 2026 in review</button>
     <button class="ghost" onclick="closeSheet();openSwitch()">Switch challenge</button>
     <button class="ghost" onclick="closeSheet();openManage()">Edit challenges</button>
     <button class="ghost" onclick="exportData()">Export my data (backup)</button>
@@ -666,6 +828,141 @@ function exportData(){const blob=new Blob([JSON.stringify(S,null,2)],{type:'appl
 function wipe(){if(confirm('Reset everything? This removes all challenges and weigh-ins on this device.')){localStorage.removeItem(KEY);S=seed();save();closeSheet();render();}}
 
 $('sheet').addEventListener('focusin',e=>{if(e.target&&e.target.tagName==='INPUT'){setTimeout(()=>{try{e.target.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},320);}});
+
+/* ---------- iOS interaction layer ---------- */
+// Haptics — fires on devices that support the Vibration API
+function haptic(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(_){}}
+const _origToggle=toggleDay;
+toggleDay=function(dISO,e){
+  const c=active();const willComplete=!c.completions[dISO];
+  haptic(willComplete?7:5);            // fire first, instantly, on the tap
+  const done0=doneCount(c);
+  _origToggle(dISO,e);
+  if(willComplete && done0+1>=totalDays(c)) setTimeout(()=>haptic([0,12,55,12]),90); // light double-tick on full completion
+};
+const _origToggleTheme=toggleTheme;toggleTheme=function(){_origToggleTheme();haptic(5);};
+
+// Swipe between Today / Weight — horizontal, with vertical-scroll guard
+(function(){
+  const root=document.body;
+  if(!root||typeof root.addEventListener!=='function')return;
+  let x0=null,y0=null,lock=null;
+  root.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;lock=null;},{passive:true});
+  root.addEventListener('touchmove',e=>{
+    if(x0==null)return;const dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;
+    if(lock==null && (Math.abs(dx)>10||Math.abs(dy)>10)) lock=Math.abs(dx)>Math.abs(dy)?'x':'y';
+  },{passive:true});
+  root.addEventListener('touchend',e=>{
+    if(x0==null){return;}
+    const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
+    // ignore if a sheet is open, or mostly-vertical, or too short
+    const sheetOpen=$('sheet').classList.contains('on');
+    if(!sheetOpen && lock==='x' && Math.abs(dx)>64 && Math.abs(dy)<50){
+      if(dx<0 && S.view==='log'){setView('weight');haptic(8);}
+      else if(dx>0 && S.view==='weight'){setView('log');haptic(8);}
+    }
+    x0=y0=null;lock=null;
+  },{passive:true});
+})();
+
+/* ---------- Year in Review player ---------- */
+let _rIdx=0,_rCards=[],_rTimer=null;
+function reviewCards(s){
+  const cards=[];
+  cards.push(`<div class="rcard intro"><div class="kick">Cadence</div>
+    <div class="lead serif">Your year on the bike</div>
+    <div class="huge">${s.year}</div>
+    <div class="say">Let\u2019s look back at what you put in.</div></div>`);
+  cards.push(`<div class="rcard"><div class="kick">You showed up</div>
+    <div class="huge">${s.rides}</div><div class="unit">rides logged</div>
+    <div class="say">That\u2019s <span class="em">${s.rides}</span> times you chose to get on and go.</div></div>`);
+  cards.push(`<div class="rcard"><div class="kick">Time in the saddle</div>
+    <div class="huge sm">${s.hours}</div><div class="unit">hours of riding</div>
+    <div class="say">${s.minutes.toLocaleString()} minutes of moving \u2014 30 at a time.</div></div>`);
+  if(s.best>0)cards.push(`<div class="rcard"><div class="kick">Your hottest streak</div>
+    <div class="huge">${s.best}</div><div class="unit">days in a row</div>
+    <div class="say">Day after day after day. That\u2019s the hard part, done.</div></div>`);
+  if(s.topMonth)cards.push(`<div class="rcard"><div class="kick">Your biggest month</div>
+    <div class="lead serif" style="margin-top:10px">${s.topMonth}</div>
+    <div class="huge sm" style="margin-top:12px">${s.topMonthRides}</div><div class="unit">rides that month</div>
+    <div class="mbars">${s.perMonth.map((v,i)=>{const mx=Math.max(...s.perMonth)||1;return `<span class="${v===Math.max(...s.perMonth)?'top':''}" style="height:${Math.max(v/mx*100,3)}%"></span>`;}).join('')}</div>
+    <div class="mlabel">${s.months.map(m=>`<span>${m[0]}</span>`).join('')}</div></div>`);
+  if(s.lost!=null && s.lost>0)cards.push(`<div class="rcard"><div class="kick">On the scale</div>
+    <div class="huge">${fmtOne(s.lost)}</div><div class="unit">pounds lighter</div>
+    <div class="say">From <span class="em">${fmtStLb(s.wStart.lb)}</span> to <span class="em">${fmtStLb(s.wEnd.lb)}</span> across the year.</div></div>`);
+  if(s.completed>0)cards.push(`<div class="rcard"><div class="kick">Challenges conquered</div>
+    <div class="huge">${s.completed}</div><div class="unit">finished, start to end</div>
+    <div class="say">Not started. <span class="em">Finished.</span></div></div>`);
+  // finale: share card
+  cards.push(`<div class="rcard"><div class="kick">${s.year} in review</div>
+    <div class="sharecard" id="shareCard"><div class="sh-top"><span class="b serif">Ca<span style="font-style:normal">dence</span></span><span class="y">${s.year}</span></div>
+      <div class="sh-grid">
+        <div class="sh-stat"><div class="v">${s.rides}</div><div class="l">Rides</div></div>
+        <div class="sh-stat"><div class="v">${s.hours}</div><div class="l">Hours</div></div>
+        <div class="sh-stat"><div class="v">${s.best}</div><div class="l">Best streak</div></div>
+        <div class="sh-stat"><div class="v">${s.lost!=null&&s.lost>0?fmtOne(s.lost):'\u2014'}</div><div class="l">Lb lost</div></div>
+      </div><div class="sh-foot">30 minutes a day \u00b7 one ride at a time</div></div>
+    <div class="ractions"><button class="save" onclick="shareReview()">Save image</button><button class="done2" onclick="closeReview()">Done</button></div></div>`);
+  return cards;
+}
+function openReview(){
+  const year=2026;const s=yearStats(year);
+  if(!s.hasData){toast('No '+year+' activity yet');return;}
+  _rCards=reviewCards(s);_rIdx=0;
+  const bars=_rCards.map((_,i)=>`<i data-i="${i}"><b></b></i>`).join('');
+  $('review').innerHTML=`<button class="close" onclick="closeReview()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="bars">${bars}</div><div class="rstage">${_rCards.join('')}</div>
+    <div class="rtaps"><div class="l" onclick="reviewPrev()"></div><div class="r" onclick="reviewNext()"></div></div>`;
+  $('review').classList.add('on');document.body.classList.add('locked');
+  haptic(8);showCard(0);
+}
+function showCard(i){
+  const stage=$('review');if(!stage)return;
+  const cards=stage.querySelectorAll('.rcard');const bars=stage.querySelectorAll('.bars i');
+  cards.forEach((c,n)=>c.classList.toggle('show',n===i));
+  bars.forEach((b,n)=>{b.classList.toggle('seen',n<i);b.classList.toggle('active',n===i);if(n>i)b.classList.remove('seen','active');});
+  // last card (share) doesn't auto-advance
+  clearTimeout(_rTimer);
+  const isLast=(i===_rCards.length-1);
+  const bar=bars[i];if(bar){bar.style.setProperty('--dur','5s');}
+  if(!isLast){_rTimer=setTimeout(()=>reviewNext(),5000);}
+}
+function reviewNext(){if(_rIdx<_rCards.length-1){_rIdx++;haptic(6);showCard(_rIdx);}}
+function reviewPrev(){if(_rIdx>0){_rIdx--;haptic(6);showCard(_rIdx);}}
+function closeReview(){clearTimeout(_rTimer);$('review').classList.remove('on');document.body.classList.remove('locked');}
+function shareReview(){
+  // Render the share card to a canvas and use the native share sheet / download
+  try{
+    const s=yearStats(2026);
+    const c=document.createElement('canvas');const W=1080,H=1920;c.width=W;c.height=H;const x=c.getContext('2d');
+    const dark=S.theme!=='light';
+    const bg=dark?'#14160F':'#EFEBDF', card=dark?'#1F2418':'#FCFAF4', line=dark?'#2D3425':'#DED8C8',
+      sage=dark?'#B2C9A2':'#5E7353', ink=dark?'#EEEFE4':'#222418', muted=dark?'#929A83':'#787A6B', faint=dark?'#6A7159':'#ABA794';
+    x.fillStyle=bg;x.fillRect(0,0,W,H);
+    // card panel
+    const px=120,py=300,pw=W-240,ph=1320,r=56;
+    x.fillStyle=card;rr(x,px,py,pw,ph,r);x.fill();x.strokeStyle=line;x.lineWidth=2;x.stroke();
+    // header
+    x.textAlign='left';x.fillStyle=ink;x.font='600 72px Georgia, serif';x.fillText('Cadence',px+70,py+140);
+    x.textAlign='right';x.fillStyle=sage;x.font='600 52px -apple-system, sans-serif';x.fillText('2026',px+pw-70,py+135);
+    // stats grid
+    const stats=[['Rides',String(s.rides)],['Hours',String(s.hours)],['Best streak',String(s.best)],['Lb lost',s.lost!=null&&s.lost>0?fmtOne(s.lost):'\u2014']];
+    const gx=px+70,gy=py+320,cw=(pw-140)/2,ch=400;
+    stats.forEach((st,i)=>{const cx=gx+(i%2)*cw,cy=gy+Math.floor(i/2)*ch;
+      x.textAlign='left';x.fillStyle=sage;x.font='800 150px -apple-system, sans-serif';x.fillText(st[1],cx,cy+120);
+      x.fillStyle=faint;x.font='600 34px -apple-system, sans-serif';x.fillText(st[0].toUpperCase(),cx,cy+185);});
+    // footer
+    x.textAlign='center';x.fillStyle=muted;x.font='400 36px -apple-system, sans-serif';
+    x.fillText('30 minutes a day \u00b7 one ride at a time',W/2,py+ph-90);
+    c.toBlob(b=>{
+      const file=new File([b],'cadence-2026.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'My 2026 in Cadence'}).catch(()=>{});}
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cadence-2026.png';a.click();toast('Image saved');}
+    },'image/png');
+    haptic(12);
+  }catch(e){toast('Could not create image');}
+}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 
 /* long-press a weigh-in marker day opens the weigh-in editor */
 applyTheme();
