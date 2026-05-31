@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#EFEBDF">
 <meta name="color-scheme" content="light dark">
 <title>Cadence</title>
-<script>try{var _s=JSON.parse(localStorage.getItem('cadence.v1'));document.documentElement.setAttribute('data-theme',(_s&&_s.theme)||'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
+<script>try{var _s=JSON.parse(localStorage.getItem('cadence.v2'));document.documentElement.setAttribute('data-theme',(_s&&_s.theme)||'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%23161814'/%3E%3Cg stroke='%23A8BF9A' stroke-width='5' stroke-linecap='round'%3E%3Cline x1='90' y1='30' x2='90' y2='44'/%3E%3Cline x1='150' y1='90' x2='136' y2='90'/%3E%3Cline x1='90' y1='150' x2='90' y2='136'/%3E%3Cline x1='30' y1='90' x2='44' y2='90'/%3E%3C/g%3E%3Ctext x='90' y='108' font-family='Georgia,serif' font-size='62' fill='%23ECEDE4' text-anchor='middle' font-style='italic'%3EC%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -364,7 +364,7 @@
 
 <script>
 "use strict";
-const KEY='cadence.v1';
+const KEY='cadence.v2';
 const todayISO=()=>iso(new Date());
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function parse(s){const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c,12,0,0);}
@@ -376,12 +376,25 @@ const fmtShortY=s=>parse(s).toLocaleDateString('en-GB',{day:'numeric',month:'sho
 const fmtRange=(a,b)=>parse(a).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' \u2013 '+fmtShortY(b);
 
 function seed(){
-  const start='2026-01-26', end='2026-04-10';
-  const total=diffDays(start,end)+1;
-  const comp={};
-  for(let i=0;i<total;i++) comp[addDays(start,i)]=true;
-  const weights={1:{st:15,lb:7},16:{st:14,lb:13.4},31:{st:14,lb:7.8},46:{st:14,lb:4.8},61:{st:14,lb:2.8},75:{st:13,lb:11.2}};
-  return {challenges:[{id:'florida',name:'Florida',start,end,completions:comp,weights}],activeId:'florida',goalLb:null,view:'log',theme:'light'};
+  // helper: build completions for the first `doneCount` days, with optional {dayN:minutes} overrides
+  function comp(start,doneCount,overrides){
+    const o={};for(let i=0;i<doneCount;i++){const day=i+1;o[addDays(start,i)]=(overrides&&overrides[day])?overrides[day]:true;}return o;
+  }
+  const florStart='2026-01-26', florEnd='2026-04-10';
+  const florComp={};for(let i=0;i<diffDays(florStart,florEnd)+1;i++)florComp[addDays(florStart,i)]=true;
+  const florWeights={1:{st:15,lb:7},16:{st:14,lb:13.4},31:{st:14,lb:7.8},46:{st:14,lb:4.8},61:{st:14,lb:2.8},75:{st:13,lb:11.2}};
+
+  const challenges=[
+    {id:'florida', name:'Florida', start:florStart, end:florEnd, completions:florComp, weights:florWeights},
+    {id:'london',  name:'London',  start:'2026-05-21', end:'2026-07-16',
+       completions:comp('2026-05-21',11,{6:35}),   // rides 1-11 done; day 6 was 35 min
+       weights:{}},
+    {id:'prague',  name:'Prague',  start:'2026-07-21', end:'2026-08-13', completions:{}, weights:{}},
+    {id:'bday',    name:'Birthday',start:'2026-08-18', end:'2026-09-24', completions:{}, weights:{}},
+    {id:'eoy',     name:'End of year', start:'2026-09-28', end:'2026-12-24', completions:{}, weights:{}},
+    {id:'janmar',  name:'January - March', start:'2027-01-04', end:'2027-03-31', completions:{}, weights:{}}
+  ];
+  return {challenges, activeId:'london', goalLb:null, view:'log', theme:'light'};
 }
 let S=load();
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(!o.view)o.view='log';if(!o.theme)o.theme='light';return o;}}catch(e){}return seed();}
@@ -462,7 +475,11 @@ function hasYearData(year){const s=yearStats(year);return s.hasData;}
 function dialSVG(c,intro){
   const T=totalDays(c), size=300, cx=size/2, cy=size/2, R=124, AR=140;
   const done=doneCount(c), pct=T?done/T:0;
-  const last=lastDoneDayNum(c), nextDay=(done>=T)?0:last+1;
+  // highlight today's calendar day (if within range and not yet logged); no highlight otherwise
+  const t=todayISO();const inRange=diffDays(c.start,t)>=0&&diffDays(t,c.end)>=0;
+  const todayN=inRange?diffDays(c.start,t)+1:0;
+  const todayLogged=todayN?!!c.completions[addDays(c.start,todayN-1)]:false;
+  const nextDay=(todayN&&!todayLogged)?todayN:0;
   // outer progress arc
   const circ=2*Math.PI*AR;
   const arcOff=circ*(1-pct);
@@ -556,10 +573,16 @@ function bigChart(pts,goal){
 function logView(){
   const c=active();
   const T=totalDays(c), done=doneCount(c), pct=T?done/T:0;
-  const last=lastDoneDayNum(c), allDone=done>=T, nextDay=allDone?null:last+1;
+  const last=lastDoneDayNum(c), allDone=done>=T;
   const streak=curStreak(c), best=bestStreak(c);
   const cur=currentWeightLb(c), st0=startWeightLb(c), lost=(cur!=null&&st0!=null)?st0-cur:null;
-  const t=todayISO(), before=diffDays(c.start,t)<0;
+  const t=todayISO(), before=diffDays(t,c.start)>0, ended=diffDays(c.end,t)>0;
+  // calendar-aware "today" within the challenge (null if before start / after end)
+  const todayN=(before||ended)?null:diffDays(c.start,t)+1;        // 1-based day number for today's date
+  const todayISO_=todayN?addDays(c.start,todayN-1):null;
+  const todayDone=todayISO_?!!c.completions[todayISO_]:false;
+  // the day the action targets: today's day if in range; else fall back to next unlogged (catch-up before start impossible)
+  const focusN = todayN!=null ? todayN : (allDone?null:last+1);
 
   let h=`<header class="fade">
       <div class="brand"><b>Ca</b>dence</div>
@@ -573,24 +596,36 @@ function logView(){
        <button class="sw" onclick="openSwitch()">Switch</button></div>
       <div class="chdate fade" style="animation-delay:.05s">${fmtRange(c.start,c.end)} \u00b7 ${T} days \u00b7 at least 30 min</div>`;
 
+  // dial position label: reflect today's calendar day
+  const posLabel = allDone?'Complete' : (before?('Starts '+fmtShort(c.start)) : (ended?('Day '+T+' of '+T) : ('Day <b>'+todayN+'</b> of '+T)));
+
   // the instrument
   h+=`<div class="dial${firstPaint?' intro':''} fade" style="animation-delay:.1s">${dialSVG(c,firstPaint)}
       <div class="dialface">
         <div class="k">Current streak</div>
         <div class="big ${streak===0?'zero':''}" id="streakBig" data-v="${streak}">${streak}</div>
         <div class="u">day${streak===1?'':'s'}</div>
-        <div class="pos">${allDone?'Complete':'Day <b>'+nextDay+'</b> of '+T}</div>
+        <div class="pos">${posLabel}</div>
       </div></div>`;
 
-  // primary action
+  // primary action — one ride per calendar day
   if(allDone){
     h+=`<div class="ctah fade">Every ride logged \u2014 challenge complete</div>
         <button class="cta done fade"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg> All ${T} days done</button>`;
+  } else if(before){
+    h+=`<div class="ctah fade">Starts ${fmtFull(c.start)}</div>
+        <button class="cta done fade"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 1.5"/></svg> Not started yet</button>`;
+  } else if(todayDone){
+    // today's ride is logged → locked until tomorrow
+    const mins=dayMinutes(c,todayISO_);
+    h+=`<div class="ctah fade">${streak>0?(streak+' in a row \u2014 keep it going'):'Logged'}</div>
+        <button class="cta done fade" onpointerdown="lpStart('${todayISO_}',${todayN})" onpointerup="lpEnd(event,'${todayISO_}',${todayN})" onpointerleave="lpCancel()" oncontextmenu="return false"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg> Done for today \u2014 come back tomorrow</button>`;
   } else {
-    const nISO=addDays(c.start,nextDay-1);
-    const hint=before?('Starts '+fmtFull(c.start)):(streak>0?(streak+' in a row \u2014 keep it going'):'A fresh start');
+    // today's ride not yet logged
+    const nISO=todayISO_;
+    const hint=streak>0?(streak+' in a row \u2014 keep it going'):'Time for today\u2019s ride';
     h+=`<div class="ctah fade">${hint}</div>
-        <button class="cta fade" onclick="ripple(event);toggleDay('${nISO}',event)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Log day ${nextDay}</button>`;
+        <button class="cta fade" onclick="ripple(event);toggleDay('${nISO}',event)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Log day ${todayN}</button>`;
   }
 
   // ledger
@@ -617,9 +652,12 @@ function logView(){
     for(let n=lo;n<=hi;n++){
       const dISO=addDays(c.start,n-1);
       const isDoneD=!!c.completions[dISO];
-      const isNext=(!isDoneD&&n===last+1);
-      const isGap=(!isDoneD&&n<last);
-      const isAhead=(!isDoneD&&n>last+1);
+      // calendar-relative: today's date is "next" if unlogged; dates before today unlogged are gaps; after today are ahead
+      const rel=diffDays(t,dISO);          // 0 = today, <0 = past, >0 = future
+      const isToday=(rel===0);
+      const isNext=(!isDoneD&&isToday);
+      const isGap=(!isDoneD&&rel<0);
+      const isAhead=(!isDoneD&&rel>0);
       const wd=isWeighDay(c,n);
       const mins=isDoneD?dayMinutes(c,dISO):0;
       const showMin=isDoneD && mins!==DEFAULT_MIN;   // badge non-default durations
